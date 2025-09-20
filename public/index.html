@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Complaint System</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; }
+        .container { max-width: 700px; margin: 20px auto; padding: 25px; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        h1 { color: #2C3E50; text-align: center; margin-bottom: 20px; }
+        .complaint-form, .results { margin-top: 20px; }
+        textarea { width: 100%; height: 120px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; resize: vertical; }
+        button { display: block; width: 100%; padding: 12px; margin-top: 15px; border: none; background-color: #3498DB; color: white; font-size: 16px; border-radius: 5px; cursor: pointer; transition: background-color 0.3s ease; }
+        button:hover { background-color: #2980B9; }
+        .results-box { background-color: #ECF0F1; padding: 15px; border-radius: 5px; margin-top: 15px; }
+        .results-box p { margin: 5px 0; font-weight: bold; }
+        .results-box span { font-weight: normal; color: #555; }
+        #loading { text-align: center; color: #7F8C8D; display: none; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>File a Civic Complaint</h1>
+    <div class="complaint-form">
+        <label for="complaint-text">Describe the issue in detail:</label>
+        <textarea id="complaint-text" placeholder="Example: There's a huge pothole at the intersection of Maple and Oak Street. It's causing traffic issues and is a safety hazard."></textarea>
+        <button id="submit-btn">Submit & Classify</button>
+    </div>
+
+    <div id="loading">Analyzing your complaint... ⏳</div>
+
+    <div class="results" id="results" style="display: none;">
+        <h2>AI Analysis</h2>
+        <div class="results-box">
+            <p>Category: <span id="category"></span></p>
+            <p>Department: <span id="department"></span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const submitBtn = document.getElementById('submit-btn');
+    const complaintText = document.getElementById('complaint-text');
+    const loadingMessage = document.getElementById('loading');
+    const resultsDiv = document.getElementById('results');
+    const categorySpan = document.getElementById('category');
+    const departmentSpan = document.getElementById('department');
+
+    submitBtn.addEventListener('click', async () => {
+        const text = complaintText.value.trim();
+        if (!text) {
+            alert('Please enter a complaint to proceed.');
+            return;
+        }
+
+        loadingMessage.style.display = 'block';
+        resultsDiv.style.display = 'none';
+
+        try {
+            // This fetch call sends the complaint to your Netlify serverless function.
+            // The API key is used and stored on the server side (in `classify.js`), not here.
+            const response = await fetch('/.netlify/functions/classify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text })
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await response.json();
+            
+            categorySpan.textContent = data.category;
+            departmentSpan.textContent = data.department;
+            
+            resultsDiv.style.display = 'block';
+        } catch (error) {
+            console.error('Error during classification:', error);
+            categorySpan.textContent = 'Error';
+            departmentSpan.textContent = 'Failed to get a response. Please try again.';
+            resultsDiv.style.display = 'block';
+        } finally {
+            loadingMessage.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>
