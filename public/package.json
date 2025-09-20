@@ -1,0 +1,12 @@
+{
+  "name": "civic-complaint-system",
+  "version": "1.0.0",
+  "description": "A civic complaint system using a Netlify serverless function and the Gemini API.",
+  "main": "index.js",
+  "scripts": {
+    "start": "netlify dev"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.15.1"
+  }
+}
